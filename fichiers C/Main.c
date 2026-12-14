@@ -1,5 +1,6 @@
 #include "welcome_message.h"
 #include "command.h"
+#include "exit_shell.h"
 
 int main(void)
 {
@@ -15,8 +16,13 @@ int main(void)
             break;
 
         if (buffer_command[0] != '\0')
-            execute_command(buffer_command);
+        {
+            if (execute_command(buffer_command) == 0)
+                break;
+        }
     }
+
+    display_goodbye_message();
 
     return 0;
 }

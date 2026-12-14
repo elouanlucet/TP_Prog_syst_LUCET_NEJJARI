@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <sys/wait.h>
 #include "command.h"
+#include <string.h>
 
 int read_new_command(char *buffer_command)
 {
@@ -28,8 +29,13 @@ int read_new_command(char *buffer_command)
        return 1;
    }
 
-void execute_command(char *buffer_command)
+int execute_command(char *buffer_command)
 {
+    if (strncmp(buffer_command, EXIT_COMMAND, sizeof(EXIT_COMMAND)) == 0)
+    {
+        return 0;
+    }
+
     pid_t pid = fork();
 
     if (pid > 0)
@@ -41,4 +47,6 @@ void execute_command(char *buffer_command)
         execlp(buffer_command, buffer_command, (char *)NULL);
         _exit(EXIT_FAILURE);
     }
+
+    return 1;
 }
