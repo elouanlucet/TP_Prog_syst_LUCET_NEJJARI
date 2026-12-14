@@ -1,6 +1,7 @@
+#include "welcome_message.h"
+
 #include <unistd.h>
 #include <string.h>
-#include "welcome_message.h"
 
 void display_welcome_prompt(void)
 {
