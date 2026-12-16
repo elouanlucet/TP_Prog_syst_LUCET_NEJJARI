@@ -422,11 +422,11 @@ fonctionnement des entrées et sorties standards d'un processus.
 
 ## Question 8 - Gestion de la redirection de type pipe
 
-L'objectif de cette derniere question est de permettre la
-communication entre deux programmes grace a l'operateur `|`.
+L'objectif de cette dernière question est de permettre la
+communication entre deux programmes grace a l'opérateur `|`.
 
 Contrairement aux redirections de la question 7, le pipe permet
-de rediriger la sortie standard d'un programme vers l'entree
+de rediriger la sortie standard d'un programme vers l'entrée
 standard d'un autre programme sans passer par un fichier
 intermediaire.
 
@@ -434,13 +434,13 @@ intermediaire.
 
 Dans un premier temps, nous parcourons le tableau d'arguments
 dans la fonction `execute_command()` afin de rechercher
-l'operateur `|`.
+l'opérateur `|`.
 
-Lorsque celui-ci est detecte, nous memorisons sa position
+Lorsque celui-ci est detecté, nous mémorisons sa position
 dans la variable `pipe_index`.
 
-Nous remplacons ensuite cet operateur par un pointeur `NULL`
-afin de separer les deux commandes.
+Nous remplacons ensuite cet opérateur par un pointeur `NULL`
+afin de séparer les deux commandes.
 
 ```c
 args[pipe_index] = NULL;
@@ -450,14 +450,14 @@ char **args_right = &args[pipe_index + 1];
 ```
 
 Nous obtenons ainsi deux tableaux d'arguments que nous pouvons
-utiliser independamment pour executer les deux programmes.
+utiliser indépendamment pour exécuter les deux programmes.
 
 ### Creation du pipe
 
-Nous avons cree une nouvelle fonction `execute_pipe()` dans
+Nous avons créé une nouvelle fonction `execute_pipe()` dans
 le fichier `pipeline.c`.
 
-Cette fonction utilise `pipe()` afin de creer un canal
+Cette fonction utilise `pipe()` afin de créer un canal
 de communication entre les deux processus.
 
 ```c
@@ -467,42 +467,42 @@ pipe(fd);
 
 Nous obtenons deux descripteurs de fichiers :
 
-- `fd[0]` : extremite de lecture du pipe.
-- `fd[1]` : extremite d'ecriture du pipe.
+- `fd[0]` : extremité de lecture du pipe.
+- `fd[1]` : extremité d'écriture du pipe.
 
-### Creation des processus fils
+### Création des processus fils
 
-Nous utilisons deux appels a la fonction `fork()` afin de
+Nous utilisons deux appels à la fonction `fork()` afin de
 creer un processus fils pour chacune des commandes.
 
 Dans le premier processus fils, nous redirigeons la sortie
-standard vers l'extremite d'ecriture du pipe.
+standard vers l'extremité d'écriture du pipe.
 
 ```c
 dup2(fd[1], STDOUT_FILENO);
 ```
 
-Dans le deuxieme processus fils, nous redirigeons l'entree
-standard vers l'extremite de lecture du pipe.
+Dans le deuxième processus fils, nous redirigeons l'entrée
+standard vers l'extremité de lecture du pipe.
 
 ```c
 dup2(fd[0], STDIN_FILENO);
 ```
 
-Les deux commandes sont ensuite executees grace a la fonction
+Les deux commandes sont ensuite executées grâce à la fonction
 `execvp()`.
 
 Le premier programme peut ainsi transmettre directement
-ses donnees au deuxieme programme.
+ses données au deuxième programme.
 
 ### Fermeture des descripteurs
 
 Nous utilisons la fonction `close()` afin de fermer les
 descripteurs du pipe devenus inutiles dans les processus
-fils ainsi que dans le processus pere.
+fils ainsi que dans le processus père.
 
-Cette etape est importante afin d'eviter que le deuxieme
-processus reste bloque en attente de nouvelles donnees.
+Cette étape est importante afin d'éviter que le deuxième
+processus reste bloqué en attente de nouvelles données.
 
 ### Recuperation du statut et mesure du temps
 
