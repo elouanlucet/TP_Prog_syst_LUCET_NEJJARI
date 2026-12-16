@@ -185,8 +185,7 @@ le résultat en millisecondes.
 La formule utilisée est la suivante :
 
 $$
-T_{ms} = \Delta T_s \times 1000
-+ \frac{\Delta T_{ns}}{10^6}
+T_{ms} = \Delta T_s \times 1000 + \frac{\Delta T_{ns}}{10^6}
 $$
 
 Nous avons également modifié la fonction
