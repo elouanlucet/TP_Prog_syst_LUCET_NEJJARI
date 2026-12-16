@@ -23,15 +23,18 @@ ssize_t read_new_command(char *buffer_command)
         perror("Error reading command line");
         exit(EXIT_FAILURE);
     }
-    /* Transformation de la commande saisie en chaine de caracteres */
-    if (command_size > 0) {
-    	buffer_command[command_size] = '\0';
+
+    /* Transformation de la commande en chaine de caracteres */
+    if (command_size > 0)
+    {
+        buffer_command[command_size] = '\0';
 
         if (buffer_command[command_size - 1] == '\n')
         {
-                buffer_command[command_size - 1] = '\0';
+            buffer_command[command_size - 1] = '\0';
         }
     }
+
     return command_size;
 }
 
@@ -57,8 +60,9 @@ static int split_command(char *buffer, char *args[], int max_args)
     return argc_count;
 }
 
-/* Calcul de la duree entre deux mesures de temps en millisecondes */
-static int calculate_time(struct timespec start, struct timespec end) {
+/* Calcul de la duree d'execution en millisecondes */
+static int calculate_time(struct timespec start, struct timespec end)
+{
     long time_sec = end.tv_sec - start.tv_sec;
     long time_nsec = end.tv_nsec - start.tv_nsec;
 
@@ -74,9 +78,9 @@ static int calculate_time(struct timespec start, struct timespec end) {
     return total_time;
 }
 
-void execute_command(char *buffer_command, ssize_t command_size) {
-
-	 /* Gestion de la sortie du shell avec exit ou Ctrl+D */
+void execute_command(char *buffer_command, ssize_t command_size)
+{
+    /* Gestion de la sortie du shell avec exit ou Ctrl+D */
     if (command_size <= 0 ||
         strncmp(buffer_command, EXIT_COMMAND, sizeof(EXIT_COMMAND)) == 0)
     {
@@ -134,6 +138,7 @@ void execute_command(char *buffer_command, ssize_t command_size) {
             return;
         }
 
+        /* Separation du tableau en deux commandes independantes */
         args[pipe_index] = NULL;
 
         char **args_left = args;
@@ -141,77 +146,87 @@ void execute_command(char *buffer_command, ssize_t command_size) {
 
         int pipe_status;
 
-           struct timespec pipe_start;
-           struct timespec pipe_end;
+        struct timespec pipe_start;
+        struct timespec pipe_end;
 
-           if (clock_gettime(CLOCK_MONOTONIC, &pipe_start) == -1)
-           {
-               perror("Error getting start time");
-               exit(EXIT_FAILURE);
-           }
+        /* Mesure de la duree totale du pipe */
+        if (clock_gettime(CLOCK_MONOTONIC, &pipe_start) == -1)
+        {
+            perror("Error getting start time");
+            exit(EXIT_FAILURE);
+        }
 
-           if (execute_pipe(args_left, args_right, &pipe_status) == -1)
-           {
-               display_first_prompt();
-               return;
-           }
+        if (execute_pipe(args_left, args_right, &pipe_status) == -1)
+        {
+            display_first_prompt();
+            return;
+        }
 
-           if (clock_gettime(CLOCK_MONOTONIC, &pipe_end) == -1)
-              {
-                  perror("Error getting end time");
-                  exit(EXIT_FAILURE);
-              }
+        if (clock_gettime(CLOCK_MONOTONIC, &pipe_end) == -1)
+        {
+            perror("Error getting end time");
+            exit(EXIT_FAILURE);
+        }
 
-              int execution_time = calculate_time(pipe_start, pipe_end);
+        int execution_time = calculate_time(pipe_start, pipe_end);
 
-              display_status_prompt(pipe_status, execution_time);
+        display_status_prompt(pipe_status, execution_time);
 
-              return;
-          }
+        return;
+    }
+
+    /* Execution classique d'une commande sans pipe */
+    pid_t pid = fork();
+    int status;
+
+    struct timespec start_time;
+    struct timespec end_time;
 
     /* Processus pere : attente du fils et mesure de la duree */
-    	pid_t pid = fork();
-        int status;
-
-        struct timespec start_time;
-        struct timespec end_time;
-
-        if (pid > 0)
+    if (pid > 0)
+    {
+        if (clock_gettime(CLOCK_MONOTONIC, &start_time) == -1)
         {
-            if (clock_gettime(CLOCK_MONOTONIC, &start_time) == -1) {
-                perror("Error getting start time");
-                exit(EXIT_FAILURE);
-            }
+            perror("Error getting start time");
+            exit(EXIT_FAILURE);
+        }
 
-            if (wait(&status) == -1) {
-                perror("Error waiting for process");
-                exit(EXIT_FAILURE);
-            }
-            if (clock_gettime(CLOCK_MONOTONIC, &end_time) == -1) {
-                        perror("Error getting end time");
-                        exit(EXIT_FAILURE);
-                    }
+        if (wait(&status) == -1)
+        {
+            perror("Error waiting for process");
+            exit(EXIT_FAILURE);
+        }
 
-            int execution_time = calculate_time(start_time, end_time);
+        if (clock_gettime(CLOCK_MONOTONIC, &end_time) == -1)
+        {
+            perror("Error getting end time");
+            exit(EXIT_FAILURE);
+        }
 
-            display_status_prompt(status, execution_time);
-                }
-        /* Processus fils : redirections puis execution de la commande */
-        	else if (pid == 0) {
+        int execution_time = calculate_time(start_time, end_time);
 
-            setup_redirection(args);
+        display_status_prompt(status, execution_time);
+    }
 
-            if (args[0] == NULL)
-            {
-                _exit(EXIT_FAILURE);
-            }
+    /* Processus fils : redirections puis execution de la commande */
+    else if (pid == 0)
+    {
+        setup_redirection(args);
 
-            execvp(args[0], args);
-
+        if (args[0] == NULL)
+        {
             _exit(EXIT_FAILURE);
-        	}
-        	else {
-        		perror("Error creating process");
-        		display_first_prompt();
-        	}
+        }
+
+        execvp(args[0], args);
+
+        /* Cette instruction est atteinte uniquement si execvp echoue */
+        _exit(EXIT_FAILURE);
+    }
+
+    else
+    {
+        perror("Error creating process");
+        display_first_prompt();
+    }
 }

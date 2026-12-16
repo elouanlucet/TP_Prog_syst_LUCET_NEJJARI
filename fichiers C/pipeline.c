@@ -12,9 +12,10 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
     int fd[2];
 
     /* Creation du canal de communication */
-    if (pipe(fd) == -1) {
-    	perror("Error creating pipe");
-    	return -1;
+    if (pipe(fd) == -1)
+    {
+        perror("Error creating pipe");
+        return -1;
     }
 
     pid_t pid_left = fork();
@@ -27,10 +28,11 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
         return -1;
     }
 
-
     /* Premier processus fils : ecriture dans le pipe */
-    if (pid_left == 0) {
-        if (dup2(fd[1], STDOUT_FILENO) == -1) {
+    if (pid_left == 0)
+    {
+        if (dup2(fd[1], STDOUT_FILENO) == -1)
+        {
             perror("Error redirecting pipe output");
             _exit(EXIT_FAILURE);
         }

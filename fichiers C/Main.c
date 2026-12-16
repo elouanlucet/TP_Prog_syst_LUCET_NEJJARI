@@ -9,7 +9,7 @@ int main(void)
     display_welcome_prompt();
     display_first_prompt();
 
-    /* Boucle principale du shell : lecture puis execution de la commande */
+    /* Boucle principale du shell : lecture puis execution */
     while (1)
     {
         command_size = read_new_command(buffer_command);
