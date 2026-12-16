@@ -1,36 +1,20 @@
 #include "welcome_message.h"
 #include "command.h"
-#include "exit_shell.h"
 
 int main(void)
 {
     char buffer_command[COMMAND_LENGTH];
-    int status = -1;
+    ssize_t command_size;
 
     display_welcome_prompt();
+    display_first_prompt();
 
-    while (1) {
-        display_first_prompt();
-
-        if (status == -1) {
-                   display_first_prompt();
-               }
-               else {
-                   display_status_prompt(status);
-               }
-
-               if (read_new_command(buffer_command) <= 0)
-                   break;
-
-               if (buffer_command[0] != '\0') {
-                   if (execute_command(buffer_command, &status) == 0)
-                       break;
-               }
-           }
-
-
-
-    display_goodbye_message();
+    /* Boucle principale du shell : lecture puis execution de la commande */
+    while (1)
+    {
+        command_size = read_new_command(buffer_command);
+        execute_command(buffer_command, command_size);
+    }
 
     return 0;
 }
