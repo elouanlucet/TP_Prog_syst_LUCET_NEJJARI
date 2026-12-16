@@ -419,6 +419,3 @@ enseash [exit:0|1ms] %
 Cette question nous a permis de mieux comprendre la gestion
 des descripteurs de fichiers sous Linux ainsi que le
 fonctionnement des entrées et sorties standards d'un processus.
-
-Toutes les fonctionnalités développées lors des questions
-précédentes sont conservées.
