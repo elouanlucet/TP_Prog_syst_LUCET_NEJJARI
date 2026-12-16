@@ -6,14 +6,14 @@
 
 #include "redirection.h"
 
-/* Configuration des redirections d'entree et de sortie */
+/* Configure input and output redirections */
 void setup_redirection(char *args[])
 {
     int i = 0;
 
     while (args[i] != NULL)
     {
-        /* Verification de la presence d'un nom de fichier */
+        /* Check that a filename is provided after the operator */
         if ((strcmp(args[i], "<") == 0 ||
              strcmp(args[i], ">") == 0) &&
              args[i + 1] == NULL)
@@ -24,7 +24,7 @@ void setup_redirection(char *args[])
             _exit(EXIT_FAILURE);
         }
 
-        /* Redirection de l'entree standard vers un fichier */
+        /* Redirect standard input to read from a file */
         if (strncmp(args[i], "<", 2) == 0 &&
             args[i + 1] != NULL)
         {
@@ -47,7 +47,7 @@ void setup_redirection(char *args[])
                 close(fd_in);
             }
 
-            /* Suppression de l'operateur et du nom du fichier */
+            /* Remove the redirection operator and filename */
             int j = i;
 
             while (args[j + 2] != NULL)
@@ -59,7 +59,7 @@ void setup_redirection(char *args[])
             args[j] = NULL;
         }
 
-        /* Redirection de la sortie standard vers un fichier */
+        /* Redirect standard output to a file */
         else if (strncmp(args[i], ">", 2) == 0 &&
                  args[i + 1] != NULL)
         {
@@ -84,7 +84,7 @@ void setup_redirection(char *args[])
                 close(fd_out);
             }
 
-            /* Suppression de l'operateur et du nom du fichier */
+            /* Remove the redirection operator and filename */
             int j = i;
 
             while (args[j + 2] != NULL)

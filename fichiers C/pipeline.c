@@ -6,12 +6,12 @@
 #include "pipeline.h"
 #include "redirection.h"
 
-/* Execution de deux commandes reliees par un pipe */
+/* Execute two commands connected by a pipe */
 int execute_pipe(char *args_left[], char *args_right[], int *status)
 {
     int fd[2];
 
-    /* Creation du canal de communication */
+    /* Create the communication channel */
     if (pipe(fd) == -1)
     {
         perror("Error creating pipe");
@@ -28,7 +28,7 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
         return -1;
     }
 
-    /* Premier processus fils : ecriture dans le pipe */
+    /* First child process: write to the pipe */
     if (pid_left == 0)
     {
         if (dup2(fd[1], STDOUT_FILENO) == -1)
@@ -37,7 +37,7 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
             _exit(EXIT_FAILURE);
         }
 
-        /* Fermeture des descripteurs devenus inutiles */
+        /* Close unused file descriptors */
         close(fd[0]);
         close(fd[1]);
 
@@ -62,7 +62,7 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
         return -1;
     }
 
-    /* Deuxieme processus fils : lecture depuis le pipe */
+    /* Second child process: read from the pipe */
     if (pid_right == 0)
     {
         if (dup2(fd[0], STDIN_FILENO) == -1)
@@ -84,11 +84,11 @@ int execute_pipe(char *args_left[], char *args_right[], int *status)
         _exit(EXIT_FAILURE);
     }
 
-    /* Le processus pere n'utilise aucune extremite du pipe */
+    /* The parent process does not use either end of the pipe */
     close(fd[0]);
     close(fd[1]);
 
-    /* Attente des deux fils et recuperation du statut du dernier */
+    /* Wait for both children and retrieve the status of the last one */
     pid_t wait_left = waitpid(pid_left, NULL, 0);
     pid_t wait_right = waitpid(pid_right, status, 0);
 

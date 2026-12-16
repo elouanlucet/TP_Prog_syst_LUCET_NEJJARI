@@ -6,13 +6,13 @@
 #define COMMAND_LENGTH 128
 #define EXIT_COMMAND "exit"
 
-/* Taille maximale du tableau d'arguments */
+/* Maximum size of the argument array */
 #define MAX_ARGS 32
 
-/* Lecture de la commande saisie sur l'entree standard */
+/* Read a command from standard input */
 ssize_t read_new_command(char *buffer_command);
 
-/* Execution d'une commande et gestion de la sortie du shell */
+/* Execute a command and handle shell termination */
 void execute_command(char *buffer_command, ssize_t command_size);
 
 #endif

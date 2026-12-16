@@ -15,15 +15,15 @@ void display_first_prompt(void)
     write(STDOUT_FILENO, FIRST_PROMPT, strlen(FIRST_PROMPT));
 }
 
-/* Construction du prompt avec le code de retour et le temps d'execution */
+/* Build the prompt with the return code and execution time */
 static void write_return(char *message, int code, int time)
 {
     char code_string[CODE_MAX_SIZE];
 
-    /* Conversion du code numerique en chaine de caracteres */
+    /* Convert the numerical code into a string */
     snprintf(code_string, CODE_MAX_SIZE, "%d", code);
 
-    /* Ajout des informations en respectant la taille maximale du buffer */
+    /* Append information without exceeding the buffer size */
     strncat(message, code_string,
             MESSAGE_MAX_SIZE - strnlen(message, MESSAGE_MAX_SIZE) - 1);
 
@@ -41,12 +41,12 @@ static void write_return(char *message, int code, int time)
     write(STDOUT_FILENO, message, strnlen(message, MESSAGE_MAX_SIZE));
 }
 
-/* Selection du prompt selon la terminaison du processus */
+/* Select the prompt according to the process termination status */
 void display_status_prompt(int status, int execution_time)
 {
     char message_out[MESSAGE_MAX_SIZE];
 
-    /* Terminaison normale du processus */
+    /* Normal process termination */
     if (WIFEXITED(status))
     {
         strncpy(message_out, EXIT_PROMPT, MESSAGE_MAX_SIZE - 1);
@@ -55,7 +55,7 @@ void display_status_prompt(int status, int execution_time)
         write_return(message_out, WEXITSTATUS(status), execution_time);
     }
 
-    /* Terminaison du processus provoquee par un signal */
+    /* Process termination caused by a signal */
     else if (WIFSIGNALED(status))
     {
         strncpy(message_out, SIGN_PROMPT, MESSAGE_MAX_SIZE - 1);

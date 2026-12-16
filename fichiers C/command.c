@@ -24,7 +24,7 @@ ssize_t read_new_command(char *buffer_command)
         exit(EXIT_FAILURE);
     }
 
-    /* Transformation de la commande en chaine de caracteres */
+    /* Convert the user input into a null-terminated string */
     if (command_size > 0)
     {
         buffer_command[command_size] = '\0';
@@ -38,7 +38,7 @@ ssize_t read_new_command(char *buffer_command)
     return command_size;
 }
 
-/* Separation de la commande et de ses arguments */
+/* Split the command into its arguments */
 static int split_command(char *buffer, char *args[], int max_args)
 {
     int argc_count = 0;
@@ -54,19 +54,19 @@ static int split_command(char *buffer, char *args[], int max_args)
         token = strtok_r(NULL, " \t", &saveptr);
     }
 
-    /* Le tableau transmis a execvp doit se terminer par NULL */
+    /* The argument array passed to execvp must end with NULL */
     args[argc_count] = NULL;
 
     return argc_count;
 }
 
-/* Calcul de la duree d'execution en millisecondes */
+/* Calculate the execution time in milliseconds */
 static int calculate_time(struct timespec start, struct timespec end)
 {
     long time_sec = end.tv_sec - start.tv_sec;
     long time_nsec = end.tv_nsec - start.tv_nsec;
 
-    /* Correction lorsque la difference de nanosecondes est negative */
+    /* Adjust the result when the nanosecond difference is negative */
     if (time_nsec < 0)
     {
         time_sec--;
@@ -80,7 +80,7 @@ static int calculate_time(struct timespec start, struct timespec end)
 
 void execute_command(char *buffer_command, ssize_t command_size)
 {
-    /* Gestion de la sortie du shell avec exit ou Ctrl+D */
+    /* Handle shell termination with exit or Ctrl+D */
     if (command_size <= 0 ||
         strncmp(buffer_command, EXIT_COMMAND, sizeof(EXIT_COMMAND)) == 0)
     {
@@ -88,14 +88,14 @@ void execute_command(char *buffer_command, ssize_t command_size)
         exit(EXIT_SUCCESS);
     }
 
-    /* Une commande vide ne necessite pas la creation d'un processus */
+    /* An empty command does not require a new process */
     if (buffer_command[0] == '\0')
     {
         display_first_prompt();
         return;
     }
 
-    /* Construction du tableau contenant le programme et ses arguments */
+    /* Build the array containing the program and its arguments */
     char *args[MAX_ARGS];
 
     int argc_count = split_command(buffer_command, args, MAX_ARGS);
@@ -106,7 +106,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
         return;
     }
 
-    /* Recherche de l'operateur pipe */
+    /* Search for the pipe operator */
     int pipe_index = -1;
 
     for (int i = 0; i < argc_count; i++)
@@ -126,7 +126,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
         }
     }
 
-    /* Execution des deux commandes reliees par le pipe */
+    /* Execute two commands connected by a pipe */
     if (pipe_index != -1)
     {
         if (pipe_index == 0 || pipe_index == argc_count - 1)
@@ -138,7 +138,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
             return;
         }
 
-        /* Separation du tableau en deux commandes independantes */
+        /* Split the argument array into two independent commands */
         args[pipe_index] = NULL;
 
         char **args_left = args;
@@ -149,7 +149,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
         struct timespec pipe_start;
         struct timespec pipe_end;
 
-        /* Mesure de la duree totale du pipe */
+        /* Measure the total pipeline execution time */
         if (clock_gettime(CLOCK_MONOTONIC, &pipe_start) == -1)
         {
             perror("Error getting start time");
@@ -175,14 +175,14 @@ void execute_command(char *buffer_command, ssize_t command_size)
         return;
     }
 
-    /* Execution classique d'une commande sans pipe */
+    /* Execute a standard command without a pipe */
     pid_t pid = fork();
     int status;
 
     struct timespec start_time;
     struct timespec end_time;
 
-    /* Processus pere : attente du fils et mesure de la duree */
+    /* Parent process: wait for the child and measure execution time */
     if (pid > 0)
     {
         if (clock_gettime(CLOCK_MONOTONIC, &start_time) == -1)
@@ -208,7 +208,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
         display_status_prompt(status, execution_time);
     }
 
-    /* Processus fils : redirections puis execution de la commande */
+    /* Child process: configure redirections and execute the command */
     else if (pid == 0)
     {
         setup_redirection(args);
@@ -220,7 +220,7 @@ void execute_command(char *buffer_command, ssize_t command_size)
 
         execvp(args[0], args);
 
-        /* Cette instruction est atteinte uniquement si execvp echoue */
+        /* This instruction is reached only if execvp fails */
         _exit(EXIT_FAILURE);
     }
 

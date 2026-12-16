@@ -1,14 +1,14 @@
 #ifndef HEADERS_WELCOME_MESSAGE_H_
 #define HEADERS_WELCOME_MESSAGE_H_
 
-/* Messages et formats des differents prompts du shell */
+/* Shell messages and prompt formats */
 #define WELCOME_PROMPT "Bienvenue dans le Shell ENSEA.\nPour quitter, tapez 'exit'.\n"
 
 #define FIRST_PROMPT "enseash % "
 #define EXIT_PROMPT "enseash [exit:"
 #define SIGN_PROMPT "enseash [sign:"
 
-/* Taille maximale des buffers utilises pour construire le prompt */
+/* Maximum buffer sizes used to build the prompt */
 #define MESSAGE_MAX_SIZE 64
 #define CODE_MAX_SIZE 32
 

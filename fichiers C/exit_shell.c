@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <string.h>
 
-/* Affichage du message lors de la fermeture du shell */
+/* Display the goodbye message when closing the shell */
 void display_goodbye_message(void)
 {
     write(STDOUT_FILENO, GOODBYE_MESSAGE, strlen(GOODBYE_MESSAGE));
