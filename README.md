@@ -143,26 +143,6 @@ le numéro de ce signal. Par exemple :
 enseash [sign:9] %
 ```
 
-## Organisation du projet
-
-```text
-TP_Prog_syst_LUCET_NEJJARI/
-│
-├── Headers/
-│   ├── command.h
-│   ├── exit_shell.h
-│   └── welcome_message.h
-│
-├── fichiers C/
-│   ├── Main.c
-│   ├── command.c
-│   ├── exit_shell.c
-│   └── welcome_message.c
-│
-├── .gitignore
-└── README.md
-```
-
 Nous avons séparé les différentes fonctionnalités du shell
 dans plusieurs fichiers afin de garder un code organisé,
 lisible et plus facilement modifiable pour les prochaines
