@@ -147,3 +147,86 @@ Nous avons séparé les différentes fonctionnalités du shell
 dans plusieurs fichiers afin de garder un code organisé,
 lisible et plus facilement modifiable pour les prochaines
 questions du TP.
+
+## Question 5 - Mesure du temps d'exécution d'une commande
+
+L'objectif de cette question est d'ajouter dans le prompt
+le temps d'exécution de la commande précédente en millisecondes.
+
+Pour cela, nous utilisons la bibliothèque `time.h` qui nous
+permet d'utiliser la fonction `clock_gettime()`.
+
+Nous avons déclaré deux structures de type `timespec` :
+
+- `start_time` : permet de récupérer le temps avant l'attente
+  de la fin du processus fils.
+- `end_time` : permet de récupérer le temps après la fin
+  du processus fils.
+
+Nous utilisons l'horloge `CLOCK_MONOTONIC` afin que la mesure
+de la durée ne soit pas affectée par une modification de
+l'heure du système.
+
+La mesure du temps est réalisée dans le processus père :
+
+```c
+clock_gettime(CLOCK_MONOTONIC, &start_time);
+
+wait(&status);
+
+clock_gettime(CLOCK_MONOTONIC, &end_time);
+```
+
+Nous avons ensuite créé la fonction `calculate_time()` dans
+le fichier `command.c`. Cette fonction permet de calculer
+la différence entre les deux mesures et de convertir
+le résultat en millisecondes.
+
+La formule utilisée est la suivante :
+
+$$
+T_{ms} = \Delta T_s \times 1000
++ \frac{\Delta T_{ns}}{10^6}
+$$
+
+Nous avons également modifié la fonction
+`display_status_prompt()` afin qu'elle puisse récupérer
+le temps d'exécution en plus du statut du processus.
+
+Pour construire le nouveau prompt, nous avons créé la
+fonction `write_return()` dans le fichier `welcome_message.c`.
+
+Cette fonction utilise :
+
+- `snprintf()` : permet de convertir les valeurs numériques
+  en chaînes de caractères.
+- `strncpy()` : permet de copier le début du prompt
+  dans le buffer avant l'appel à `write_return()`.
+- `strncat()` : permet d'ajouter progressivement les différentes
+  informations dans le buffer.
+- `write()` : permet d'afficher le prompt final dans le terminal.
+
+Nous avons aussi simplifié le programme principal en déplaçant
+la gestion de l'affichage du résultat et de la sortie du shell
+dans la fonction `execute_command()`.
+
+Exemple de fonctionnement :
+
+```text
+enseash % true
+enseash [exit:0|1ms] % false
+enseash [exit:1|2ms] % date
+Wed Dec 16 14:00:00 CET 2026
+enseash [exit:0|1ms] %
+```
+
+Dans le cas où le processus est arrêté par un signal,
+le numéro du signal ainsi que la durée mesurée sont affichés :
+
+```text
+enseash [sign:9|12ms] %
+```
+
+Cette partie nous a permis d'apprendre à mesurer une durée
+sous Linux et à construire dynamiquement une chaîne de
+caractères contenant plusieurs informations.
