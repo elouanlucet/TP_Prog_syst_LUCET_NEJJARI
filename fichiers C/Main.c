@@ -5,22 +5,30 @@
 int main(void)
 {
     char buffer_command[COMMAND_LENGTH];
+    int status = -1;
 
     display_welcome_prompt();
 
-    while (1)
-    {
+    while (1) {
         display_first_prompt();
 
-        if (read_new_command(buffer_command) <= 0)
-            break;
+        if (status == -1) {
+                   display_first_prompt();
+               }
+               else {
+                   display_status_prompt(status);
+               }
 
-        if (buffer_command[0] != '\0')
-        {
-            if (execute_command(buffer_command) == 0)
-                break;
-        }
-    }
+               if (read_new_command(buffer_command) <= 0)
+                   break;
+
+               if (buffer_command[0] != '\0') {
+                   if (execute_command(buffer_command, &status) == 0)
+                       break;
+               }
+           }
+
+
 
     display_goodbye_message();
 

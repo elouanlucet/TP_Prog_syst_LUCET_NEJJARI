@@ -29,8 +29,7 @@ int read_new_command(char *buffer_command)
        return 1;
    }
 
-int execute_command(char *buffer_command)
-{
+int execute_command(char *buffer_command, int *status) {
     if (strncmp(buffer_command, EXIT_COMMAND, sizeof(EXIT_COMMAND)) == 0)
     {
         return 0;
@@ -40,13 +39,19 @@ int execute_command(char *buffer_command)
 
     if (pid > 0)
     {
-        wait(NULL);
+    	if (wait(status) == -1) {
+    	    	perror("Error waiting for process");
+    	        *status = -1;
+    		}
+
     }
-    else if (pid == 0)
-    {
+    else if (pid == 0) {
         execlp(buffer_command, buffer_command, (char *)NULL);
         _exit(EXIT_FAILURE);
     }
+    else {
+       perror("Error creating process");
+       }
 
     return 1;
 }

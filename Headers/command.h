@@ -5,6 +5,7 @@
 #define EXIT_COMMAND "exit"
 
 int read_new_command(char *buffer_command);
-int execute_command(char *buffer_command);
+int execute_command(char *buffer_command, int *status);
+
 
 #endif
