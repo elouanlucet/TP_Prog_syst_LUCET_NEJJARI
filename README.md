@@ -524,26 +524,6 @@ La mesure du temps est toujours effectuee dans le fichier
 `command.c`. Nous mesurons cette fois la duree totale
 d'execution des deux commandes.
 
-### Reorganisation du code
-
-Au fur et a mesure des questions, le fichier `command.c`
-contenait de plus en plus de fonctionnalites.
-
-Nous avons donc decide de separer la gestion des redirections
-et des pipes dans deux nouveaux fichiers :
-
-- `redirection.c` : gestion des redirections d'entree
-  et de sortie.
-- `pipeline.c` : creation du pipe et execution des
-  deux processus fils.
-
-Les prototypes des fonctions correspondantes sont declares
-dans les fichiers `redirection.h` et `pipeline.h`.
-
-Cette organisation permet de conserver un code plus lisible
-et de reutiliser la fonction `setup_redirection()` lors
-de l'execution des commandes avec ou sans pipe.
-
 ### Exemple de fonctionnement
 
 ```text
