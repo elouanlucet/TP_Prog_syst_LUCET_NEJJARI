@@ -232,8 +232,7 @@ caractères contenant plusieurs informations.
 
 ## Question 6 - Execution d'une commande complexe avec arguments
 
-L'objectif de cette question est de permettre a l'utilisateur
-d'executer des commandes contenant un ou plusieurs arguments.
+L'objectif de cette question est de permettre d'executer des commandes contenant un ou plusieurs arguments.
 
 Dans les questions precedentes, nous utilisions la fonction
 `execlp()` pour executer une commande simple. Cependant, notre
@@ -283,10 +282,6 @@ execvp(args[0], args);
 
 Contrairement a `execlp()`, cette fonction permet de transmettre
 les arguments du programme sous la forme d'un tableau.
-
-Les fonctionnalites developpees lors des questions precedentes
-sont conservees, notamment l'affichage du code de retour,
-la mesure du temps d'execution et la gestion de la sortie du shell.
 
 Exemple de fonctionnement :
 
