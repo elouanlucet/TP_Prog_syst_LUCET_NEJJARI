@@ -419,3 +419,146 @@ enseash [exit:0|1ms] %
 Cette question nous a permis de mieux comprendre la gestion
 des descripteurs de fichiers sous Linux ainsi que le
 fonctionnement des entrées et sorties standards d'un processus.
+
+## Question 8 - Gestion de la redirection de type pipe
+
+L'objectif de cette derniere question est de permettre la
+communication entre deux programmes grace a l'operateur `|`.
+
+Contrairement aux redirections de la question 7, le pipe permet
+de rediriger la sortie standard d'un programme vers l'entree
+standard d'un autre programme sans passer par un fichier
+intermediaire.
+
+### Separation des deux commandes
+
+Dans un premier temps, nous parcourons le tableau d'arguments
+dans la fonction `execute_command()` afin de rechercher
+l'operateur `|`.
+
+Lorsque celui-ci est detecte, nous memorisons sa position
+dans la variable `pipe_index`.
+
+Nous remplacons ensuite cet operateur par un pointeur `NULL`
+afin de separer les deux commandes.
+
+```c
+args[pipe_index] = NULL;
+
+char **args_left = args;
+char **args_right = &args[pipe_index + 1];
+```
+
+Nous obtenons ainsi deux tableaux d'arguments que nous pouvons
+utiliser independamment pour executer les deux programmes.
+
+### Creation du pipe
+
+Nous avons cree une nouvelle fonction `execute_pipe()` dans
+le fichier `pipeline.c`.
+
+Cette fonction utilise `pipe()` afin de creer un canal
+de communication entre les deux processus.
+
+```c
+int fd[2];
+pipe(fd);
+```
+
+Nous obtenons deux descripteurs de fichiers :
+
+- `fd[0]` : extremite de lecture du pipe.
+- `fd[1]` : extremite d'ecriture du pipe.
+
+### Creation des processus fils
+
+Nous utilisons deux appels a la fonction `fork()` afin de
+creer un processus fils pour chacune des commandes.
+
+Dans le premier processus fils, nous redirigeons la sortie
+standard vers l'extremite d'ecriture du pipe.
+
+```c
+dup2(fd[1], STDOUT_FILENO);
+```
+
+Dans le deuxieme processus fils, nous redirigeons l'entree
+standard vers l'extremite de lecture du pipe.
+
+```c
+dup2(fd[0], STDIN_FILENO);
+```
+
+Les deux commandes sont ensuite executees grace a la fonction
+`execvp()`.
+
+Le premier programme peut ainsi transmettre directement
+ses donnees au deuxieme programme.
+
+### Fermeture des descripteurs
+
+Nous utilisons la fonction `close()` afin de fermer les
+descripteurs du pipe devenus inutiles dans les processus
+fils ainsi que dans le processus pere.
+
+Cette etape est importante afin d'eviter que le deuxieme
+processus reste bloque en attente de nouvelles donnees.
+
+### Recuperation du statut et mesure du temps
+
+Contrairement aux questions precedentes, nous devons maintenant
+attendre la terminaison de deux processus fils.
+
+Pour cela, nous utilisons la fonction `waitpid()` qui permet
+d'attendre un processus precis grace a son PID.
+
+```c
+waitpid(pid_left, NULL, 0);
+waitpid(pid_right, status, 0);
+```
+
+Nous recuperons uniquement le statut de terminaison de la
+derniere commande afin de l'afficher dans le prompt.
+
+La mesure du temps est toujours effectuee dans le fichier
+`command.c`. Nous mesurons cette fois la duree totale
+d'execution des deux commandes.
+
+### Reorganisation du code
+
+Au fur et a mesure des questions, le fichier `command.c`
+contenait de plus en plus de fonctionnalites.
+
+Nous avons donc decide de separer la gestion des redirections
+et des pipes dans deux nouveaux fichiers :
+
+- `redirection.c` : gestion des redirections d'entree
+  et de sortie.
+- `pipeline.c` : creation du pipe et execution des
+  deux processus fils.
+
+Les prototypes des fonctions correspondantes sont declares
+dans les fichiers `redirection.h` et `pipeline.h`.
+
+Cette organisation permet de conserver un code plus lisible
+et de reutiliser la fonction `setup_redirection()` lors
+de l'execution des commandes avec ou sans pipe.
+
+### Exemple de fonctionnement
+
+```text
+enseash % ls | wc -l
+44
+enseash [exit:0|5ms] % echo Bonjour ENSEA | wc -w
+2
+enseash [exit:0|2ms] % true | false
+enseash [exit:1|2ms] %
+```
+
+Cette question nous a permis de mieux comprendre la communication
+entre plusieurs processus ainsi que la gestion des descripteurs
+de fichiers sous Linux.
+
+Toutes les fonctionnalites developpees lors des questions
+precedentes sont conservees. Il est notamment possible de
+combiner un pipe avec une redirection vers un fichier.
