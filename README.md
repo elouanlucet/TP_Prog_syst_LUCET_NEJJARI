@@ -300,3 +300,125 @@ ainsi que la transmission d'arguments a un processus fils.
 
 Notre shell peut maintenant executer des commandes simples
 ainsi que des commandes comportant plusieurs arguments.
+
+## Question 7 - Gestion des redirections d'entrée et de sortie
+
+L'objectif de cette question est de permettre la redirection
+des entrées et des sorties d'un programme vers des fichiers.
+
+Sous Linux, chaque processus possède trois descripteurs de
+fichiers standards :
+
+| Descripteur | Fonction |
+| --- | --- |
+| 0 | Entrée standard (stdin) |
+| 1 | Sortie standard (stdout) |
+| 2 | Sortie d'erreur (stderr) |
+
+Nous avons créé une nouvelle fonction `setup_redirection()`
+dans le fichier `command.c`.
+
+Cette fonction parcourt le tableau d'arguments construit lors
+de la question précédente afin de détecter les opérateurs
+de redirection `<` et `>`.
+
+### Redirection de l'entrée standard
+
+L'opérateur `<` permet d'utiliser le contenu d'un fichier
+comme entrée d'un programme.
+
+Nous utilisons la fonction `open()` afin d'ouvrir le fichier
+en lecture seule grâce à l'option `O_RDONLY`.
+
+```c
+int fd_in = open(args[i + 1], O_RDONLY);
+```
+
+Nous utilisons ensuite la fonction `dup2()` afin de rediriger
+l'entrée standard vers le fichier ouvert.
+
+```c
+dup2(fd_in, STDIN_FILENO);
+close(fd_in);
+```
+
+Le programme ne récupère donc plus ses données depuis le
+clavier, mais directement depuis le fichier.
+
+### Redirection de la sortie standard
+
+L'opérateur `>` permet de rediriger la sortie d'un programme
+vers un fichier.
+
+Pour cela, nous utilisons la fonction `open()` avec plusieurs
+options :
+
+- `O_WRONLY` : ouverture en écriture seule.
+- `O_CREAT` : création du fichier s'il n'existe pas.
+- `O_TRUNC` : suppression du contenu précédent du fichier.
+
+```c
+int fd_out = open(args[i + 1],
+                  O_WRONLY | O_CREAT | O_TRUNC,
+                  0644);
+```
+
+Comme pour la redirection d'entrée, nous utilisons ensuite
+la fonction `dup2()` afin de modifier la sortie standard.
+
+```c
+dup2(fd_out, STDOUT_FILENO);
+close(fd_out);
+```
+
+Le résultat du programme est alors écrit dans le fichier
+au lieu d'être affiché dans le terminal.
+
+### Modification du tableau d'arguments
+
+Une fois les redirections réalisées, nous devons supprimer
+les opérateurs de redirection ainsi que les noms des fichiers
+du tableau d'arguments.
+
+En effet, ces éléments sont uniquement utilisés par notre
+shell et ne doivent pas être transmis au programme lors
+de l'appel à `execvp()`.
+
+Nous décalons donc les éléments du tableau afin de supprimer
+les arguments correspondants.
+
+### Intégration dans le shell
+
+Nous avons ajouté l'appel à la fonction `setup_redirection()`
+dans le processus fils, juste avant l'appel à `execvp()`.
+
+```c
+setup_redirection(args);
+execvp(args[0], args);
+```
+
+Il est important de réaliser les redirections dans le
+processus fils afin de ne pas modifier les entrées et les
+sorties du processus père.
+
+De cette manière, notre shell peut continuer à afficher
+normalement son prompt après l'exécution de la commande.
+
+### Exemple de fonctionnement
+
+```text
+enseash % echo Bonjour ENSEA > test.txt
+enseash [exit:0|1ms] % cat < test.txt
+Bonjour ENSEA
+enseash [exit:0|1ms] % cat < test.txt > copie.txt
+enseash [exit:0|2ms] % cat copie.txt
+Bonjour ENSEA
+enseash [exit:0|1ms] %
+```
+
+Cette question nous a permis de mieux comprendre la gestion
+des descripteurs de fichiers sous Linux ainsi que le
+fonctionnement des entrées et sorties standards d'un processus.
+
+Toutes les fonctionnalités développées lors des questions
+précédentes sont conservées.
