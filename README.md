@@ -229,3 +229,79 @@ enseash [sign:9|12ms] %
 Cette partie nous a permis d'apprendre à mesurer une durée
 sous Linux et à construire dynamiquement une chaîne de
 caractères contenant plusieurs informations.
+
+## Question 6 - Execution d'une commande complexe avec arguments
+
+L'objectif de cette question est de permettre a l'utilisateur
+d'executer des commandes contenant un ou plusieurs arguments.
+
+Dans les questions precedentes, nous utilisions la fonction
+`execlp()` pour executer une commande simple. Cependant, notre
+programme ne faisait pas la difference entre le nom de la
+commande et ses arguments.
+
+Pour resoudre ce probleme, nous avons cree une nouvelle fonction
+`split_command()` dans le fichier `command.c`.
+
+Cette fonction utilise `strtok_r()` afin de separer les differents
+mots de la commande en utilisant les espaces et les tabulations
+comme separateurs.
+
+Chaque mot est ensuite stocke dans un tableau de pointeurs
+appele `args`.
+
+Par exemple, pour la commande suivante :
+
+```bash
+fortune -s osfortune
+```
+
+Nous obtenons le tableau suivant :
+
+| Element | Contenu |
+| --- | --- |
+| args[0] | fortune |
+| args[1] | -s |
+| args[2] | osfortune |
+| args[3] | NULL |
+
+Le premier element correspond au nom du programme a executer.
+Les elements suivants correspondent aux arguments du programme.
+
+Le dernier element doit obligatoirement etre egal a `NULL`
+afin d'indiquer la fin du tableau.
+
+Nous avons egalement defini la constante `MAX_ARGS` dans
+le fichier `command.h` afin de limiter la taille de ce tableau.
+
+Nous avons ensuite remplace la fonction `execlp()` par
+la fonction `execvp()` :
+
+```c
+execvp(args[0], args);
+```
+
+Contrairement a `execlp()`, cette fonction permet de transmettre
+les arguments du programme sous la forme d'un tableau.
+
+Les fonctionnalites developpees lors des questions precedentes
+sont conservees, notamment l'affichage du code de retour,
+la mesure du temps d'execution et la gestion de la sortie du shell.
+
+Exemple de fonctionnement :
+
+```text
+enseash % hostname -i
+10.10.2.245
+enseash [exit:0|2ms] % echo Bonjour ENSEA
+Bonjour ENSEA
+enseash [exit:0|1ms] % sleep 2
+enseash [exit:0|2002ms] %
+```
+
+Cette question nous a permis de mieux comprendre la manipulation
+des chaines de caracteres et des tableaux de pointeurs en C,
+ainsi que la transmission d'arguments a un processus fils.
+
+Notre shell peut maintenant executer des commandes simples
+ainsi que des commandes comportant plusieurs arguments.
