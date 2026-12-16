@@ -167,28 +167,3 @@ Nous avons séparé les différentes fonctionnalités du shell
 dans plusieurs fichiers afin de garder un code organisé,
 lisible et plus facilement modifiable pour les prochaines
 questions du TP.
-
-## Compilation et exécution
-
-Compilation du projet :
-
-```bash
-gcc -Wall -Wextra -IHeaders "fichiers C/"*.c -o enseash
-```
-
-Exécution du shell :
-
-```bash
-./enseash
-```
-
-## Conclusion
-
-Ces quatre premières questions nous ont permis de comprendre
-le fonctionnement général d'un shell sous Linux, notamment
-la création de processus, l'exécution de programmes et la
-communication entre un processus père et un processus fils.
-
-Notre shell permet maintenant d'exécuter des commandes simples,
-de quitter proprement le programme et d'afficher le résultat
-de la commande précédente.
